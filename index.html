@@ -23,15 +23,28 @@ dl{margin:0;display:grid;grid-template-columns:6em 1fr;gap:14px}
 dd{margin:0}
 footer{font-size:13px}
 @media(max-width:650px){article{display:block;padding:36px 0}h2{margin-bottom:18px}canvas{opacity:.4}nav a{margin-left:.6em}strong{font-size:18px}}
+nav{display:flex;flex-wrap:wrap}
+form,label{display:grid;gap:12px}
+input,textarea,button{font:inherit;padding:10px;border:1px solid #8293ac;border-radius:6px;width:100%}
+button{background:#102444;color:white;cursor:pointer}
+@media(max-width:460px){header{display:block}nav a{margin:10px 1em 0 0}}
 </style>
-<header><strong>東京通信</strong><nav><a href="#service">事業内容</a><a href="#company">会社概要</a></nav></header>
+<header><strong>東京通信</strong><nav><a href="#service">事業内容</a><a href="#company">会社概要</a><a href="#contact">お問い合わせ</a></nav></header>
 <main>
 <canvas width="800" height="500" aria-hidden="true"></canvas>
 <section><small>TOKYO TSUSHIN</small><h1>毎日のひと手間を、<br>アプリで軽く。</h1></section>
 </main>
 <section>
-<article id="service"><h2>事業内容</h2><p>東京通信は、スマートフォン向けアプリの企画・開発・運営を行っています。日常の作業をより簡単にするため、操作の流れや画面の見やすさを重視しています。</p></article>
+<article id="service"><h2>事業内容</h2><p>東京通信は、スマートフォン向けアプリの企画・開発・運営を準備しています。現在、公開中のアプリはありません。</p></article>
 <article id="company"><h2>会社概要</h2><dl><dt>名称</dt><dd>東京通信</dd><dt>事業内容</dt><dd>スマートフォン向けアプリの開発・運営</dd></dl></article>
+<article id="contact"><h2>お問い合わせ</h2>
+<form action="https://formspree.io/f/xqpbjznv" method="post">
+<label>返信先メールアドレス<input type="email" name="email" autocomplete="email" required></label>
+<label>お問い合わせ内容<textarea name="message" rows="5" required></textarea></label>
+<p>入力内容は Formspree を通じて東京通信に届きます。お問い合わせへの回答に使用します。</p>
+<button>送信する</button>
+<p role="status"></p>
+</form></article>
 </section>
 <footer>© 東京通信 <a href="#">ページ上部へ</a></footer>
 <script>
@@ -43,5 +56,25 @@ for (let line = 0; line < 64; line++) {
   context.bezierCurveTo(400, 520 - line * 7, 350, 100 + line * 6, 810, 40 + line * 4)
   context.stroke()
 }
+const form = document.querySelector('form')
+form.addEventListener('submit', async event => {
+  event.preventDefault()
+  const status = form.querySelector('[role="status"]')
+  const button = form.querySelector('button')
+  button.disabled = true
+  status.textContent = '送信中です'
+  try {
+    const response = await fetch(form.action, {
+      method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' }
+    })
+    if (!response.ok) throw new Error()
+    form.reset()
+    status.textContent = 'お問い合わせを受け付けました。'
+  } catch {
+    status.textContent = '送信できませんでした。時間をおいて再度お試しください。'
+  } finally {
+    button.disabled = false
+  }
+})
 </script>
 </html>
